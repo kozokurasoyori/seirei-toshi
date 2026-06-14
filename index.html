@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全国 政令指定都市クイズ 🏙️</title>
+<style>
+  :root{--bg1:#bfe9ff;--bg2:#eafff0;--card:#fff;--ink:#26344d;--soft:#7a8aa8;--rightd:#3aa655;--wrongd:#e85d5d;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Comic Sans MS",system-ui,sans-serif;
+    color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));min-height:100vh;padding:14px 12px 60px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{text-align:center;font-size:clamp(21px,5.2vw,32px);margin:6px 0 2px;text-shadow:2px 2px 0 #fff;}
+  .sub{text-align:center;color:var(--soft);margin:0 0 12px;font-size:14px;}
+  .tabs{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:12px;}
+  .tab{font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;border:none;padding:10px 18px;border-radius:30px;
+    background:#fff;color:var(--soft);box-shadow:0 3px 0 #cfe0f3;}
+  .tab.active{background:linear-gradient(90deg,#4cc3ff,#3ad1b0);color:#fff;box-shadow:0 3px 0 #2a9d8f;}
+  .iconbtn{font-family:inherit;cursor:pointer;border:2px solid #d7e6fb;background:#fff;border-radius:14px;font-size:18px;padding:4px 8px;line-height:1;}
+  .iconbtn.muted{opacity:.5;}
+  .card{background:var(--card);border-radius:22px;padding:14px;box-shadow:0 10px 28px rgba(80,110,160,.18);margin-bottom:12px;}
+  .scorebar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:10px;background:var(--card);
+    border:3px solid #fff;border-radius:18px;padding:8px 14px;box-shadow:0 6px 18px rgba(80,110,160,.25);margin-bottom:12px;}
+  .progress{flex:1;height:14px;background:#eef3fb;border-radius:10px;overflow:hidden;}
+  .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ed957,#33c4b3);transition:width .4s;}
+  .scoretxt{font-weight:bold;font-size:15px;white-space:nowrap;} .stars{font-size:20px;}
+
+  .region{border-radius:16px;padding:12px 14px;margin-bottom:12px;color:#fff;}
+  .region h2{margin:0 0 8px;font-size:18px;}
+  .region .cap{font-size:12px;font-weight:normal;opacity:.95;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{background:rgba(255,255,255,.95);color:#26344d;font-weight:bold;border:none;cursor:pointer;border-radius:12px;
+    padding:7px 11px;font-size:15px;font-family:inherit;box-shadow:0 2px 0 rgba(0,0,0,.12);text-align:left;}
+  .chip:active{transform:translateY(2px);box-shadow:none;}
+  .chip small{display:block;font-weight:normal;font-size:10px;color:#5b6b86;}
+
+  .qnum{text-align:center;color:#2a7;font-weight:bold;font-size:15px;margin-bottom:4px;}
+  .city{font-size:clamp(28px,8vw,44px);font-weight:bold;text-align:center;margin:6px 0 2px;}
+  .city small{display:block;font-size:16px;color:var(--soft);font-weight:normal;}
+  .ask{text-align:center;color:var(--soft);font-size:16px;margin:0 0 12px;}
+  .replay{display:block;margin:0 auto 12px;font-size:14px;font-weight:bold;color:#3a6;padding:7px 16px;box-shadow:0 3px 0 #d7e6fb;border:2px solid #d7e6fb;background:#fff;border-radius:14px;cursor:pointer;}
+  .regbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .regbtn{font-family:inherit;font-weight:bold;font-size:17px;cursor:pointer;color:#fff;border:none;border-radius:14px;padding:16px 6px;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .1s;}
+  .regbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18);}
+  .regbtn.dim{opacity:.35;} .regbtn.locked{pointer-events:none;}
+  .regbtn.right{outline:4px solid #1c7a36;} .regbtn.wrong{outline:4px solid #9e2b2b;}
+
+  .feedback{text-align:center;min-height:26px;margin:12px 0 0;font-size:18px;font-weight:bold;}
+  .feedback.ok{color:var(--rightd);} .feedback.no{color:var(--wrongd);}
+  .feedback small{display:block;font-weight:normal;color:var(--soft);font-size:14px;margin-top:3px;}
+  .btn{display:block;margin:12px auto 0;font-family:inherit;font-weight:bold;font-size:18px;color:#fff;border:none;border-radius:40px;cursor:pointer;padding:12px 30px;background:linear-gradient(90deg,#ff9a3c,#ff6b9d);box-shadow:0 6px 0 #d8527e;}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #d8527e;}
+  .btn.green{background:linear-gradient(90deg,#7ed957,#33c4b3);box-shadow:0 6px 0 #2a9d8f;}
+  .btn.hidden{display:none;}
+  .result{display:none;text-align:center;} .result.show{display:block;animation:pop .4s;}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .result .big{font-size:58px;} .result .msg{font-size:22px;font-weight:bold;} .result .det{color:var(--soft);margin:6px 0 12px;}
+  .hide{display:none;}
+  .banner{text-align:center;font-size:18px;font-weight:bold;margin-bottom:8px;}
+  .areagrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px;}
+  .areabtn{font-family:inherit;font-weight:bold;font-size:16px;cursor:pointer;color:#fff;border:none;border-radius:16px;padding:16px 8px;box-shadow:0 4px 0 rgba(0,0,0,.18);}
+  .areabtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18);}
+  .areabtn small{display:block;font-weight:normal;font-size:12px;opacity:.95;margin-top:2px;}
+  .confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:50;pointer-events:none;border-radius:2px;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);}}
+  footer{text-align:center;color:#6b7da0;font-size:12px;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏙️ 全国 政令指定都市クイズ</h1>
+  <p class="sub">日本の政令指定都市（20市）をおぼえよう！ 小4〜小5むけ</p>
+  <div class="tabs">
+    <button class="tab active" id="tabStudy">📖 おぼえる</button>
+    <button class="tab" id="tabQuiz">✏️ クイズ</button>
+    <button class="iconbtn" id="muteBtn" title="おと オン/オフ" style="margin-left:auto">🔊</button>
+  </div>
+
+  <div id="studyView">
+    <div class="card" id="studyCards"></div>
+    <p class="sub">市の名前をタップすると よみ方を読み上げます 🔊</p>
+  </div>
+
+  <div id="quizView" class="hide">
+    <div class="card" id="quizSelect">
+      <div class="banner">どのエリアにする？ 🗾</div>
+      <div class="areagrid" id="areagrid"></div>
+    </div>
+    <div id="quizPlay" class="hide">
+    <div class="scorebar">
+      <span class="stars" id="stars">⭐</span>
+      <div class="progress"><i id="pbar"></i></div>
+      <span class="scoretxt"><b id="areaName">全国</b> · Q<span id="qcur">1</span>/<span id="qtot">10</span> · <span id="score">0</span>✅</span>
+    </div>
+    <div class="card" id="quizCard">
+      <div class="qnum" id="qnum">だい1もん</div>
+      <div class="city" id="cityName">―<small id="cityYomi"></small></div>
+      <p class="ask">この市は <b>どの都道府県</b>にある？</p>
+      <button class="replay" id="replayBtn">🔊 もう一回きく</button>
+      <div class="regbtns" id="regbtns"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn green hidden" id="nextBtn">つぎへ ➡️</button>
+    </div>
+    <div class="card result" id="result">
+      <div class="big" id="resEmoji">🎉</div>
+      <div class="msg" id="resMsg"></div>
+      <div class="det" id="resDet"></div>
+      <button class="btn green" id="againBtn">もう一回（同じエリア）🔁</button>
+      <button class="btn" id="backBtn">エリアをえらぶ 🗾</button>
+    </div>
+    </div>
+  </div>
+  <footer>全国 政令指定都市 学習アプリ • 小学生むけ</footer>
+</div>
+
+<script>
+const REGIONS = [
+  ["北海道","#36b6e8"],["東北","#5cc15c"],["関東","#f0a500"],
+  ["中部","#ff7fa3"],["近畿","#9b7be8"],["中国","#ff8a3d"],["九州","#ff6b6b"]
+];
+
+// 全国の政令指定都市 20市
+const CITY = [
+  {n:"札幌市", y:"さっぽろし", p:"北海道", r:"北海道"},
+  {n:"仙台市", y:"せんだいし", p:"宮城県", r:"東北"},
+  {n:"さいたま市", y:"さいたまし", p:"埼玉県", r:"関東"},
+  {n:"千葉市", y:"ちばし", p:"千葉県", r:"関東"},
+  {n:"横浜市", y:"よこはまし", p:"神奈川県", r:"関東"},
+  {n:"川崎市", y:"かわさきし", p:"神奈川県", r:"関東"},
+  {n:"相模原市", y:"さがみはらし", p:"神奈川県", r:"関東"},
+  {n:"新潟市", y:"にいがたし", p:"新潟県", r:"中部"},
+  {n:"静岡市", y:"しずおかし", p:"静岡県", r:"中部"},
+  {n:"浜松市", y:"はままつし", p:"静岡県", r:"中部"},
+  {n:"名古屋市", y:"なごやし", p:"愛知県", r:"中部"},
+  {n:"京都市", y:"きょうとし", p:"京都府", r:"近畿"},
+  {n:"大阪市", y:"おおさかし", p:"大阪府", r:"近畿"},
+  {n:"堺市", y:"さかいし", p:"大阪府", r:"近畿"},
+  {n:"神戸市", y:"こうべし", p:"兵庫県", r:"近畿"},
+  {n:"岡山市", y:"おかやまし", p:"岡山県", r:"中国"},
+  {n:"広島市", y:"ひろしまし", p:"広島県", r:"中国"},
+  {n:"北九州市", y:"きたきゅうしゅうし", p:"福岡県", r:"九州"},
+  {n:"福岡市", y:"ふくおかし", p:"福岡県", r:"九州"},
+  {n:"熊本市", y:"くまもとし", p:"熊本県", r:"九州"}
+];
+// 4択の候補に使う都道府県（政令市のある15府県）
+const PREF_POOL = [...new Set(CITY.map(c=>c.p))];
+
+let soundOn=true;
+const synth=window.speechSynthesis; let jaVoice=null;
+function pickVoice(){ if(!synth)return; const vs=synth.getVoices();
+  jaVoice=vs.find(v=>/ja[-_]JP/i.test(v.lang))||vs.find(v=>/^ja/i.test(v.lang))||null; }
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
+function speak(t,{rate=0.95,pitch=1.15}={}){ if(!soundOn||!synth)return; synth.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=rate;u.pitch=pitch;if(jaVoice)u.voice=jaVoice;synth.speak(u); }
+let actx=null;
+function beep(fr,dur=0.14,ty="triangle"){ if(!soundOn)return; try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  let t=actx.currentTime; fr.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ty;o.frequency.value=f;
+  o.connect(g);g.connect(actx.destination);const st=t+i*dur;g.gain.setValueAtTime(0.0001,st);
+  g.gain.exponentialRampToValueAtTime(0.25,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);o.start(st);o.stop(st+dur);});}catch(e){} }
+const ding=()=>beep([660,880,1175]); const buzz=()=>beep([200,150],0.18,"sawtooth");
+document.getElementById('muteBtn').onclick=function(){soundOn=!soundOn;this.textContent=soundOn?'🔊':'🔇';this.classList.toggle('muted',!soundOn);if(!soundOn&&synth)synth.cancel();};
+
+/* STUDY */
+function buildStudy(){ const root=document.getElementById('studyCards'); root.innerHTML='';
+  REGIONS.forEach(([rk,col])=>{ const list=CITY.filter(c=>c.r===rk); if(!list.length)return;
+    const box=document.createElement('div'); box.className='region'; box.style.background=col;
+    const h=document.createElement('h2'); h.innerHTML=rk+'地方 <span class="cap">（'+list.length+'市）</span>'; box.appendChild(h);
+    const chips=document.createElement('div'); chips.className='chips';
+    list.forEach(c=>{ const b=document.createElement('button'); b.className='chip';
+      b.innerHTML=c.n+'<small>'+c.y+' / '+c.p+'</small>'; b.onclick=()=>speak(c.y); chips.appendChild(b); });
+    box.appendChild(chips); root.appendChild(box); });
+}
+
+/* QUIZ */
+let order=[],qi=0,score=0,answered=false,currentArea=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const AREAS=[
+  {label:"🗾 全国",regions:null},
+  {label:"北海道・東北",regions:["北海道","東北"]},
+  {label:"関東",regions:["関東"]},
+  {label:"中部",regions:["中部"]},
+  {label:"近畿（関西）",regions:["近畿"]},
+  {label:"中国・九州",regions:["中国","九州"]}
+];
+function poolFor(area){ const idx=CITY.map((_,i)=>i);
+  return area.regions ? idx.filter(i=>area.regions.includes(CITY[i].r)) : idx; }
+function buildAreaGrid(){ const g=document.getElementById('areagrid'); g.innerHTML="";
+  AREAS.forEach(a=>{ const total=a.regions?poolFor(a).length:10;
+    const b=document.createElement('button'); b.className='areabtn';
+    b.style.background = !a.regions ? 'linear-gradient(90deg,#4cc3ff,#3ad1b0)' : '#5a7fd0';
+    b.innerHTML=a.label+'<small>'+total+'もん</small>';
+    b.onclick=()=>startQuiz(a); g.appendChild(b); });
+}
+function showSelect(){ document.getElementById('result').classList.remove('show');
+  document.getElementById('quizPlay').classList.add('hide');
+  document.getElementById('quizSelect').classList.remove('hide'); if(synth)synth.cancel(); }
+// 4択：同じエリアの府県を優先し、足りなければ全国の政令市府県でうめる
+function choicesFor(correct,areaPrefs){ let pool=shuffle((areaPrefs||PREF_POOL).filter(k=>k!==correct));
+  if(pool.length<3){ shuffle(PREF_POOL.filter(k=>k!==correct&&!pool.includes(k))).forEach(k=>{if(pool.length<3)pool.push(k);}); }
+  return shuffle([correct,...pool.slice(0,3)]); }
+function startQuiz(area){ currentArea=area; const pool=shuffle(poolFor(area));
+  order = area.regions ? pool : pool.slice(0,10);
+  qi=0;score=0;answered=false;
+  document.getElementById('quizSelect').classList.add('hide');
+  document.getElementById('quizPlay').classList.remove('hide');
+  document.getElementById('result').classList.remove('show'); document.getElementById('quizCard').style.display='';
+  document.getElementById('areaName').textContent=area.label.replace('🗾 ','');
+  document.getElementById('qtot').textContent=order.length;
+  renderQ(); }
+function renderQ(){ answered=false; const c=CITY[order[qi]];
+  document.getElementById('qnum').textContent='だい'+(qi+1)+'もん';
+  document.getElementById('qcur').textContent=qi+1;
+  document.getElementById('cityName').firstChild.textContent=c.n;
+  document.getElementById('cityYomi').textContent=c.y;
+  const box=document.getElementById('regbtns'); box.innerHTML='';
+  const areaPrefs=[...new Set(order.map(i=>CITY[i].p))];
+  choicesFor(c.p,areaPrefs).forEach(k=>{ const b=document.createElement('button'); b.className='regbtn';
+    b.textContent=k; b.style.background='#5a7fd0'; b.dataset.key=k;
+    b.onclick=()=>answer(k,b); box.appendChild(b); });
+  document.getElementById('feedback').textContent=''; document.getElementById('feedback').className='feedback';
+  document.getElementById('nextBtn').classList.add('hidden'); updateBar();
+  setTimeout(()=>speak(c.y+'は、どの とどうふけん？'),300);
+}
+function answer(key,btn){ if(answered)return; answered=true; const c=CITY[order[qi]]; const correct=(key===c.p);
+  document.querySelectorAll('.regbtn').forEach(b=>{ b.classList.add('locked');
+    if(b.dataset.key===c.p)b.classList.add('right'); else b.classList.add('dim'); });
+  const fb=document.getElementById('feedback');
+  if(correct){ score++; fb.className='feedback ok';
+    fb.innerHTML='🎉 せいかい！ <small>'+c.n+' は '+c.p+'</small>'; ding(); speak('せいかい！'+c.p,{pitch:1.3}); }
+  else { btn.classList.remove('dim'); btn.classList.add('wrong'); fb.className='feedback no';
+    fb.innerHTML='❌ おしい！ こたえは <b>'+c.p+'</b> <small>'+c.n+'</small>'; buzz(); speak('ざんねん。'+c.p+'だよ',{pitch:1.0}); }
+  const nb=document.getElementById('nextBtn');
+  nb.textContent=(qi===order.length-1)?'けっか をみる 🏆':'つぎへ ➡️'; nb.classList.remove('hidden'); updateBar();
+}
+document.getElementById('nextBtn').onclick=()=>{ if(qi<order.length-1){qi++;renderQ();window.scrollTo({top:0,behavior:'smooth'});} else finish(); };
+document.getElementById('replayBtn').onclick=()=>{ speak(CITY[order[qi]].y+'は、どの とどうふけん？'); };
+document.getElementById('againBtn').onclick=()=>startQuiz(currentArea);
+document.getElementById('backBtn').onclick=showSelect;
+function updateBar(){ const total=order.length||1; const done=qi+(answered?1:0);
+  document.getElementById('pbar').style.width=(done/total*100)+'%';
+  document.getElementById('score').textContent=score;
+  document.getElementById('stars').textContent='⭐'.repeat(Math.max(1,Math.round(score/2))); }
+function finish(){ document.getElementById('quizCard').style.display='none';
+  const total=order.length, ratio=score/total;
+  const res=document.getElementById('result'); res.classList.add('show');
+  document.getElementById('resDet').textContent=total+'もん中 '+score+'もん せいかい！';
+  const e=document.getElementById('resEmoji'),m=document.getElementById('resMsg'); let say;
+  if(score===total){e.textContent='🏆';m.textContent='パーフェクト！ 政令市マスター！🌟';bigConfetti();beep([523,659,784,1047],0.16);say='パーフェクト！せいれいしマスター！';}
+  else if(ratio>=0.7){e.textContent='🎉';m.textContent='よくできました！';bigConfetti();ding();say='よくできました！';}
+  else if(ratio>=0.4){e.textContent='💪';m.textContent='いいちょうし！もう一回！';say='いいちょうし！';}
+  else {e.textContent='🌱';m.textContent='おぼえてからもう一回！';say='おぼえて、もういちど！';}
+  res.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>speak(say,{pitch:1.25}),500);
+}
+function bigConfetti(){ const colors=['#ff6b9d','#ffd166','#7ed957','#33c4b3','#a8e6ff','#ff9a3c'];
+  for(let i=0;i<80;i++){const c=document.createElement('div');c.className='confetti';
+  c.style.left=Math.random()*100+'vw';c.style.background=colors[i%colors.length];
+  c.style.animation='fall '+(2+Math.random()*2)+'s linear '+(Math.random()*0.6)+'s forwards';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),5000);} }
+
+const tabStudy=document.getElementById('tabStudy'),tabQuiz=document.getElementById('tabQuiz');
+const studyView=document.getElementById('studyView'),quizView=document.getElementById('quizView');
+tabStudy.onclick=()=>{tabStudy.classList.add('active');tabQuiz.classList.remove('active');studyView.classList.remove('hide');quizView.classList.add('hide');if(synth)synth.cancel();};
+tabQuiz.onclick=()=>{tabQuiz.classList.add('active');tabStudy.classList.remove('active');quizView.classList.remove('hide');studyView.classList.add('hide');showSelect();};
+
+buildStudy(); buildAreaGrid();
+</script>
+</body>
+</html>
